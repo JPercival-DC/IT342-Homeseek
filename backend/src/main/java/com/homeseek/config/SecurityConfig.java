@@ -43,6 +43,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/password/forgot", "/api/password/reset").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/listings", "/api/listings/*", "/api/amenities",
+                                "/api/photos/*").permitAll()
                         .requestMatchers("/api/tenant/**").hasRole("TENANT")
                         .requestMatchers("/api/owner/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

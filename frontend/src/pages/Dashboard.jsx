@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import api, { readError } from '../api.js';
-import { ROLE_LABEL } from '../roles.js';
+import { ROLE_LABEL, ROLE_NAV } from '../roles.js';
 import Shell from '../components/Shell.jsx';
 
-const STAT_LABELS = { totalUsers: 'Total users', tenants: 'Tenants', owners: 'Owners', admins: 'Admins', activeUsers: 'Active users' };
+const STAT_LABELS = { totalUsers: 'Total users', tenants: 'Tenants', owners: 'Owners', admins: 'Admins', activeUsers: 'Active users',
+  pendingListings: 'Pending listings', approvedListings: 'Approved listings', myListings: 'My listings', pendingBookings: 'Pending requests',
+  favorites: 'Saved listings', approvedBookings: 'Approved bookings' };
 
 /** One dashboard component for all roles: navigation comes from ROLE_NAV, data from /api/{role}/dashboard. */
 export default function Dashboard({ role }) {
@@ -33,9 +36,9 @@ export default function Dashboard({ role }) {
               </div>
             </section>
           )}
-          <h2>Features for your role</h2>
+          <h2>Quick links</h2>
           <ul className="modules">
-            {data.modules.map((m) => <li key={m}>{m} <span className="muted">(coming soon)</span></li>)}
+            {ROLE_NAV[role].filter((n) => n.to !== `/${role.toLowerCase()}`).map((n) => <li key={n.to}><Link to={n.to}>{n.label}</Link></li>)}
           </ul>
         </>
       )}
