@@ -2,7 +2,7 @@
 
 - **Increment 1:** registration, login/logout, role-based dashboards (Tenant, Owner, Admin).
 - **Increment 2:** user profile (view/edit), forgot/reset password (Gmail SMTP), change password, Row Level Security.
-- **Increment 3:** listings with rooms, photos and amenities; admin verification; public search and filters; favorites; booking requests with owner approval; tenant-owner messaging; in-app and email notifications; admin user management. Full status per SRS requirement: `docs/Increment-3-Completion-Report.docx`.
+- **Increment 3:** listings with rooms, photos and amenities; admin verification; public search and filters; favorites; booking requests with owner approval; tenant-owner messaging; in-app and email notifications; admin user management. Full status per SRS requirement: `docs/Increment-3-Completion-Report.pdf`.
 
 Stack: Spring Boot 3 (Java 17+) · React 18 (Vite) · Supabase PostgreSQL · Gmail SMTP.
 
@@ -109,3 +109,4 @@ Optional local database instead of Supabase: `docker compose up -d` and set `DB_
 cd backend && mvn test
 ```
 `AuthFlowTest` (Increment 1), `AccountFlowTest`, `PasswordResetMailerTest` and `PasswordResetCooldownTest` (Increment 2) and `ListingFlowTest` (Increment 3: listing review, search filters, booking and last-slot approval, messaging rules, favorites, notifications, photo upload checks, ownership and role rules, user deactivation) use in-memory H2 and a mocked email sender, so no Supabase or Gmail account is needed to run them.
+
