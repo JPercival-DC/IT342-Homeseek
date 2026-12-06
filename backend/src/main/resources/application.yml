@@ -9,7 +9,7 @@ spring:
   autoconfigure:
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/homeseek?currentSchema=homeseek}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/homeseek}
     username: ${DB_USERNAME:homeseek}
     password: ${DB_PASSWORD}
   mail:                                  # Gmail SMTP: username = the Gmail address, password = a Google App Password
@@ -30,11 +30,15 @@ spring:
       ddl-auto: none          # schema is owned by Flyway (db/migration)
     properties:
       hibernate.jdbc.time_zone: UTC
+      hibernate.default_schema: homeseek
   flyway:
     enabled: true
     schemas: homeseek
     default-schema: homeseek
-    
+  servlet:
+    multipart:
+      max-file-size: 5MB          # one photo (SRS FR-013)
+      max-request-size: 25MB      # up to 5 photos per upload
   jackson:
     default-property-inclusion: non_null
 
@@ -45,6 +49,10 @@ server:
     include-stacktrace: never
 
 homeseek:
+  uploads:
+    dir: ${UPLOAD_DIR:./uploads}
+  geocoding:
+    url: ${GEOCODING_URL:https://nominatim.openstreetmap.org/search}   # blank turns geocoding off
   jwt:
     secret: ${JWT_SECRET}      # required, at least 32 characters
     expiration-hours: 24

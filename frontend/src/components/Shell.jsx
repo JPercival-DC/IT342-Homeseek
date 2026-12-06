@@ -1,27 +1,23 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
 import { ROLE_LABEL, ROLE_NAV } from '../roles.js';
+import Navbar from './Navbar.jsx';
 
-/** Top bar and role-based side navigation shared by the dashboard and the account pages. */
+/** Navbar, role badge bar and role-based side navigation shared by every signed-in page. */
 export default function Shell({ children }) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const role = user.role;
   return (
     <div className="shell">
-      <header className="topbar">
-        <strong>HomeSeek</strong>
-        <span className="muted"><Link to="/profile">{user.fullName}</Link> · <span className="badge">{ROLE_LABEL[role]}</span></span>
-        <button className="btn secondary small" onClick={logout}>Log out</button>
-      </header>
+      <Navbar />
+      <div className="subbar">
+        <span><Link to="/profile">{user.fullName}</Link> · <span className="badge">{ROLE_LABEL[role]}</span></span>
+      </div>
       <div className="body">
-        <nav aria-label={`${ROLE_LABEL[role]} navigation`}>
+        <nav className="side" aria-label={`${ROLE_LABEL[role]} navigation`}>
           <ul>
             {ROLE_NAV[role].map((item) => (
-              <li key={item.label}>
-                {item.to
-                  ? <NavLink to={item.to} end>{item.label}</NavLink>
-                  : <span className="disabled" aria-disabled="true" title="Coming in a later increment">{item.label}</span>}
-              </li>
+              <li key={item.label}><NavLink to={item.to} end>{item.label}</NavLink></li>
             ))}
           </ul>
         </nav>

@@ -1,4 +1,4 @@
--- HomeSeek Increment 2: Row Level Security for profile data on Supabase.
+-- HomeSeek Row Level Security on Supabase (Increment 2: profile data, Increment 3: listing/booking/messaging tables).
 -- Run once in the Supabase SQL Editor AFTER the backend has started for the first time (Flyway creates the tables).
 -- Safe to run again.
 --
@@ -31,3 +31,21 @@ CREATE POLICY users_update_own ON public.users
 
 -- No policies on revoked_tokens, password_reset_tokens or flyway_schema_history: with RLS on, the REST API sees nothing there.
 -- No INSERT or DELETE policy on users: accounts are created and removed only by the backend.
+
+-- ===== Increment 3 =====
+-- Listings, rooms, photos, bookings, messages, favorites and notifications are read and written ONLY through the HomeSeek
+-- backend (which enforces roles and ownership). So: RLS on, every Supabase API grant removed, and no policies at all.
+-- The REST API (anon / authenticated) therefore sees nothing in these tables, including messages and booking details.
+-- The backend connects as the table owner and is not affected.
+ALTER TABLE public.amenities         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listings          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.rooms             ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listing_photos    ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.listing_amenities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.favorites         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.booking_requests  ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.messages          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications     ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON public.amenities, public.listings, public.rooms, public.listing_photos, public.listing_amenities,
+              public.favorites, public.booking_requests, public.messages, public.notifications FROM anon, authenticated;
