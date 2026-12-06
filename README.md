@@ -25,7 +25,7 @@ cd frontend && npm install
 1. **Create a project.** Remember the database password you set.
 2. **Database connection.** Project Settings → Database → Connection string → *Session pooler* (port 5432). Put the host, user (`postgres.<ref>`) and password in `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`. Do not use the transaction pooler (port 6543): it breaks Flyway migrations.
 3. **Start the backend once** (see Run). Flyway creates the tables (`users`, `revoked_tokens`, `password_reset_tokens`).
-4. **Row Level Security.** Open the Supabase SQL Editor, paste `supabase/rls.sql` and run it. It is safe to run again.
+4. **Row Level Security.** The application uses the `homeseek` schema, which is not currently exposed through the Supabase REST API. The RLS script provides additional database-level restrictions if access is granted to other database roles. Review the schema and permissions before running it.
 
 Supabase Auth is **not** used. Only the Supabase PostgreSQL database is.
 
@@ -100,7 +100,7 @@ Optional local database instead of Supabase: `docker compose up -d` and set `DB_
 
 ## Security notes
 - Passwords: BCrypt (cost 12); 8–72 characters with a letter and a number. Wrong "current password" guesses are limited to 5 per 15 minutes (in memory, resets on restart).
-- RLS (`supabase/rls.sql`): the Supabase REST API cannot read password hashes or other users' rows; a signed-in Supabase user can edit only their own full name and phone. The Spring backend connects as the table owner, which RLS does not restrict, so its own checks (token + role + own-id-only) are what protect the API.
+- RLS (`supabase/rls.sql`): enables row-level security and restricts database permissions on the `homeseek` tables. The schema is not currently exposed through the Supabase REST API. The Spring backend connects as the table owner, which RLS does not restrict, so its own checks (token + role + own-id-only) protect the application API.
 - `MAIL_APP_PASSWORD` and `DB_PASSWORD` are secrets: environment only, never committed. Reset tokens are stored hashed, so a database leak cannot be used to reset passwords.
 - Not in scope yet: Google sign-in (FR-005), changing the login email.
 
@@ -109,4 +109,5 @@ Optional local database instead of Supabase: `docker compose up -d` and set `DB_
 cd backend && mvn test
 ```
 `AuthFlowTest` (Increment 1), `AccountFlowTest`, `PasswordResetMailerTest` and `PasswordResetCooldownTest` (Increment 2) and `ListingFlowTest` (Increment 3: listing review, search filters, booking and last-slot approval, messaging rules, favorites, notifications, photo upload checks, ownership and role rules, user deactivation) use in-memory H2 and a mocked email sender, so no Supabase or Gmail account is needed to run them.
+
 
