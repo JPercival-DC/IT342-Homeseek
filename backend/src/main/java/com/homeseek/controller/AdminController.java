@@ -24,8 +24,7 @@ public class AdminController {
 
     @GetMapping("/listings")
     public List<ListingView> listings(@RequestParam(required = false) Listing.Status status) {
-        return admin.listings(status);
-    }
+        return admin.listings(status).stream().limit(200).toList();    }
 
     @PatchMapping("/listings/{id}/approve")
     public ListingView approve(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
@@ -44,7 +43,10 @@ public class AdminController {
 
     @PatchMapping("/users/{id}/active")
     public AdminService.AdminUser setActive(@AuthenticationPrincipal AuthUser me, @PathVariable Long id,
-            @RequestBody Map<String, Boolean> body) {
-        return admin.setActive(me.id(), id, Boolean.TRUE.equals(body.get("active")));
+            @Valid @RequestBody ActiveInput body) {
+        return admin.setActive(me.id(), id, body.active());
     }
+
+    /** A missing "active" used to deactivate the account silently; now it is a 400. */
+    public record ActiveInput(@jakarta.validation.constraints.NotNull(message = "active is required") Boolean active) {}
 }
