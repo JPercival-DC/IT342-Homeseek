@@ -1,6 +1,12 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'homeseek.token';
+const EXPIRED_KEY = 'homeseek.expired';
+
+/** True once (then cleared) if the last session ended because the server rejected the token. */
+export function takeSessionExpired() {
+  try { const v = sessionStorage.getItem(EXPIRED_KEY); sessionStorage.removeItem(EXPIRED_KEY); return v === '1'; } catch { return false; }
+}
 
 // Same-origin in development (Vite proxy). For a deployed build, set VITE_API_URL to the backend's address.
 const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '' });
@@ -28,6 +34,7 @@ api.interceptors.response.use(
   (error) => {
     const url = error.config?.url || '';
     if (error.response?.status === 401 && !url.startsWith('/api/auth/login') && !url.startsWith('/api/auth/register')) {
+      if (tokenStore.get()) { try { sessionStorage.setItem(EXPIRED_KEY, '1'); } catch { /* notice is optional */ } }
       onUnauthorized();
     }
     return Promise.reject(error);

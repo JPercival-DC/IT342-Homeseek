@@ -14,6 +14,7 @@ export default function AdminUsers() {
   useEffect(() => { load(''); }, [load]);
 
   async function toggle(u) {
+    if (u.active && !window.confirm(`Deactivate ${u.email}? They will not be able to log in.`)) return;
     setError('');
     try {
       const r = await api.patch(`/api/admin/users/${u.id}/active`, { active: !u.active });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
-import { readError } from '../api.js';
+import { readError, takeSessionExpired } from '../api.js';
 import { ROLE_HOME } from '../roles.js';
 import Field from '../components/Field.jsx';
 
@@ -12,6 +12,7 @@ export default function Login() {
   const [form, setForm] = useState({ email: location.state?.email || '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [expired] = useState(takeSessionExpired);
 
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -36,6 +37,7 @@ export default function Login() {
   return (
     <main className="card narrow">
       <h1>Log in</h1>
+      {expired && <p className="notice" role="status">Your session expired. Please log in again.</p>}
       {location.state?.reset && (
         <p className="notice" role="status">Password updated. Log in with your new password.</p>
       )}

@@ -158,7 +158,7 @@ export default function ListingForm() {
                 <figure key={p.id} style={{ margin: 0 }}>
                   <img src={photoSrc(p.url)} alt="" className={p.cover ? 'cover' : ''} />
                   <div className="row left">{p.cover ? <span className="badge ok">Cover</span> : <button className="btn secondary small" onClick={() => call('patch', `/photos/${p.id}/cover`, undefined, 'Cover changed.')}>Set cover</button>}
-                    <button className="btn danger small" onClick={() => call('delete', `/photos/${p.id}`, undefined, 'Photo deleted.')}>Delete</button></div>
+                    <button className="btn danger small" onClick={() => window.confirm('Delete this photo?') && call('delete', `/photos/${p.id}`, undefined, 'Photo deleted.')}>Delete</button></div>
                 </figure>
               ))}
             </div>
