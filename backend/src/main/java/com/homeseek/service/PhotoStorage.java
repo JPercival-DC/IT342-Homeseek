@@ -23,6 +23,8 @@ public class PhotoStorage {
     public static final long MAX_BYTES = 5L * 1024 * 1024;
     private static final Pattern SAFE_NAME = Pattern.compile("^[0-9a-f\\-]{36}\\.(jpg|png)$");
 
+    private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
+
     public record Stored(String publicId, String url) {}
 
     private final Path dir;
@@ -62,7 +64,7 @@ public class PhotoStorage {
         if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
             return "jpg";
         }
-        if (b.length > 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') {
+        if (b.length > 8 && java.util.Arrays.equals(java.util.Arrays.copyOf(b, 8), PNG_SIGNATURE)) {
             return "png";
         }
         return null;
