@@ -4,6 +4,9 @@ import com.homeseek.dto.ListingDtos.*;
 import com.homeseek.exception.ApiException;
 import com.homeseek.model.*;
 import com.homeseek.repository.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,6 +34,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class ListingService {
 
     public static final int MAX_PHOTOS = 10;
+
+    @PersistenceContext
+    private EntityManager em;
 
     private final ListingRepository listings;
     private final RoomRepository rooms;
@@ -76,7 +82,7 @@ public class ListingService {
         Listing l = owned(ownerId, id);
         boolean addressChanged = !l.address.equals(in.address()) || !l.barangay.equals(in.barangay());
         apply(l, in);
-        if (addressChanged && in.latitude() == null) {
+        if (addressChanged && in.latitude() == null && l.latitude != null) {   // if there were no coordinates, apply() already geocoded the new address
             l.latitude = null;
             l.longitude = null;
             locate(l);
@@ -119,6 +125,7 @@ public class ListingService {
     public ListingView updateRoom(Long ownerId, Long id, Long roomId, RoomInput in) {
         Listing l = owned(ownerId, id);
         Room r = room(l, roomId);
+        em.refresh(r, LockModeType.PESSIMISTIC_WRITE);    // an owner edit must not overwrite a slot an approval just took
         boolean wasAvailable = l.isAvailable();
         checkRoom(in);
         r.roomName = in.roomName().trim();
@@ -139,8 +146,8 @@ public class ListingService {
     @Transactional
     public ListingView setRoomStatus(Long ownerId, Long id, Long roomId, RoomStatusInput in) {
         Listing l = owned(ownerId, id);
-        room(l, roomId);
-        Room r = rooms.findByIdForUpdate(roomId).orElseThrow();
+        Room r = room(l, roomId);
+        em.refresh(r, LockModeType.PESSIMISTIC_WRITE);    // the entity is already loaded, so lock AND re-read it
         boolean wasAvailable = l.isAvailable();
         if (in.slotsAvailable() != null) {
             if (in.slotsAvailable() > r.capacity) {
@@ -233,7 +240,15 @@ public class ListingService {
         if (target.cover && !l.photos.isEmpty()) {
             l.photos.get(0).cover = true;
         }
-        storage.delete(target.publicId);
+        String file = target.publicId;
+        // delete the file only after the DB commit, so a rollback never leaves a listing pointing at a missing image
+        org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        storage.delete(file);
+                    }
+                });
         return view(l);
     }
 
@@ -254,7 +269,8 @@ public class ListingService {
             and.add(cb.equal(root.get("status"), Listing.Status.APPROVED));
             and.add(cb.isTrue(root.get("owner").get("active")));        // FR-021, FR-048
             if (p.q() != null && !p.q().isBlank()) {
-                String like = "%" + p.q().trim().toLowerCase().replace("%", "").replace("_", "") + "%";
+                // wildcards and the escape character are stripped so the text is matched literally
+                String like = "%" + p.q().trim().toLowerCase().replaceAll("[%_\\\\]", "") + "%";
                 and.add(cb.or(cb.like(cb.lower(root.get("title")), like), cb.like(cb.lower(root.get("address")), like),
                         cb.like(cb.lower(root.get("barangay")), like)));
             }
