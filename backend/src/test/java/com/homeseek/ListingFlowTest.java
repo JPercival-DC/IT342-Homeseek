@@ -249,6 +249,24 @@ class ListingFlowTest {
     }
 
     @Test
+    void adminCannotDeactivateUserWhenActiveFieldIsMissing() throws Exception {
+        String admin = adminToken();
+        String owner = register("OWNER");
+
+        long ownerId = read(call("GET", "/api/profile", owner, null))
+                .get("id").asLong();
+
+        call("PATCH", "/api/admin/users/" + ownerId + "/active",
+                admin, Map.of())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.errors.active").value("active is required"));
+
+        call("GET", "/api/profile", owner, null)
+                .andExpect(status().isOk());
+    }
+
+    @Test
     void adminCanDeactivateUserWhoThenCannotLogIn() throws Exception {
         String admin = adminToken();
         String mail = "victim" + UUID.randomUUID() + "@test.local";

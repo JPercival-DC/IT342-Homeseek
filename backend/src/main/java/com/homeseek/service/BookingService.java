@@ -6,6 +6,9 @@ import com.homeseek.model.*;
 import com.homeseek.repository.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -17,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class BookingService {
+
+    @PersistenceContext
+    private EntityManager em;
 
     private final BookingRepository bookings;
     private final RoomRepository rooms;
@@ -88,7 +94,10 @@ public class BookingService {
     @Transactional
     public BookingView approve(Long ownerId, Long id) {
         BookingRequest b = ownedBooking(ownerId, id);
-        Room room = rooms.findByIdForUpdate(b.room.id).orElseThrow();      // lock first, then re-check everything
+        // Lock first, then re-read: both rows were loaded before the lock, so they may be stale if a concurrent approval just committed.
+        Room room = b.room;
+        em.refresh(room, LockModeType.PESSIMISTIC_WRITE);
+        em.refresh(b);
         requirePending(b);
         if (!room.isOpen()) {
             throw new ApiException(HttpStatus.CONFLICT, "This room has no free slot left, so the request cannot be approved");

@@ -27,7 +27,7 @@ public class BookingController {
 
     @GetMapping("/api/tenant/bookings")
     public List<BookingView> mine(@AuthenticationPrincipal AuthUser me) {
-        return service.forTenant(me.id());
+        return service.forTenant(me.id()).stream().limit(200).toList();
     }
 
     @PatchMapping("/api/tenant/bookings/{id}/cancel")
@@ -37,7 +37,7 @@ public class BookingController {
 
     @GetMapping("/api/owner/bookings")
     public List<BookingView> forOwner(@AuthenticationPrincipal AuthUser me) {
-        return service.forOwner(me.id());
+        return service.forOwner(me.id()).stream().limit(200).toList();
     }
 
     @PatchMapping("/api/owner/bookings/{id}/approve")

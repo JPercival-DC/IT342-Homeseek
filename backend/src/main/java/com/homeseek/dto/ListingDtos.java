@@ -38,8 +38,8 @@ public final class ListingDtos {
             @Size(max = 2000) String houseRules,
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
-            Set<Long> amenityIds,
-            @Valid List<RoomInput> rooms) {}
+            @Size(max = 50) Set<Long> amenityIds,
+            @Valid @Size(max = 30) List<RoomInput> rooms) {}
 
     public record RoomStatusInput(Room.Availability availabilityStatus, @Min(0) @Max(50) Integer slotsAvailable) {}
 

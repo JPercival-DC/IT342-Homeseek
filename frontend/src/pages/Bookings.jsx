@@ -16,6 +16,7 @@ export default function Bookings({ role }) {
   useEffect(() => { load(); }, [load]);
 
   async function act(id, action) {
+    if ((action === 'decline' || action === 'cancel') && !window.confirm(`Are you sure you want to ${action} this request?`)) return;
     setBusy(id); setError('');
     try { await api.patch(`${base}/${id}/${action}`); } catch (e) { setError(readError(e).message); }
     setBusy(null);
